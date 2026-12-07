@@ -100,6 +100,24 @@ def test_letter_resume_number_disagreement_is_a_conflict(tmp_path):
     assert code == 1 and '[CONFLICT]' in out and '15 analysts' in out and '10 analysts' in out, out
 
 
+def test_external_letter_keeps_the_target_employers_figure(tmp_path):
+    letter = tmp_path / 'letter.md'
+    resume = tmp_path / 'resume.md'
+    letter.write_text('Dear Ms. Smith:\n\nNorthwind has a $20 million operating budget. '
+                      'I managed a $5 million operating budget.\n\nSincerely,\nPat Doe\n',
+                      encoding='utf-8')
+    resume.write_text('# Pat Doe\n\n## Work Experience\n**Controller**, Prior Co, Knoxville, TN | '
+                      'March 2020 – Present\n- Managed a $5 million operating budget.\n',
+                      encoding='utf-8')
+    code, out = run('check_consistency.py', letter, resume, '--employer', 'Northwind')
+    budget = [line for line in out.splitlines() if '$20 million' in line]
+    assert budget and all('[CHECK]' in line for line in budget), out
+    assert not any('[CONFLICT]' in line and '$20 million' in line for line in budget)
+    assert code == 1
+    _, internal = run('check_consistency.py', letter, resume, '--employer', 'Northwind', '--internal')
+    assert any('[CONFLICT]' in line and '$20 million' in line for line in internal.splitlines()), internal
+
+
 def test_left_and_may_match_only_the_barred_senses():
     assert any(label == 'barred' and match.group(0).lower().endswith('left')
                for label, _, match in scan_line('3 left after the cut.'))

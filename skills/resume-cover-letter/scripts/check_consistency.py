@@ -539,7 +539,7 @@ def main():
             if not same and u not in TIME_UNITS and len({x['value'] for x in same_unit}) == 1:
                 same = same_unit    # the resume gives this unit 1 value, and the letter gives another
             differs = any(x['value'] != v for x in (same or same_unit))
-            if differs and (same or same_unit):
+            if differs and (same or same_unit) and not about_employer:
                 shown_resume = same or same_unit
                 add('CONFLICT', f'the letter says "{shown}"; the resume says {sorted({x["shown"] for x in shown_resume})}. '
                                 'Make them agree, or confirm they describe different things.')
