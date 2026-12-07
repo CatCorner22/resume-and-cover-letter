@@ -1,0 +1,15 @@
+{
+  "font": "Arial",
+  "size_pt": 11,
+  "title": "Federal Resume: Taylor Morgan",
+  "author": "Taylor Morgan",
+  "blocks": [
+    {"type": "name", "text": "Taylor Morgan"},
+    {"type": "line", "text": "Austin, TX | +1 512-555-0147 | taylor.morgan@example.com"},
+    {"type": "heading", "text": "Experience"},
+    {"type": "role", "title": "Analyst", "dates": "May 2019 – 2021", "org": "Acme Analytics", "hours": "40 hours per week"},
+    {"type": "role", "title": "Senior Analyst", "dates": "2021 – Present", "org": "Cedar Data"},
+    {"type": "heading", "text": "Education"},
+    {"type": "paragraph", "text": "Example University, 2019, Bachelor of Arts"}
+  ]
+}

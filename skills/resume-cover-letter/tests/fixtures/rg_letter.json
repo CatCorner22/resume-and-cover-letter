@@ -1,0 +1,14 @@
+{
+  "font": "Arial",
+  "size_pt": 11,
+  "title": "Cover Letter: Taylor Morgan",
+  "author": "Taylor Morgan",
+  "blocks": [
+    {"type": "name", "text": "Taylor Morgan"},
+    {"type": "line", "text": "Austin, TX | +1 512-555-0147 | taylor.morgan@example.com"},
+    {"type": "paragraph", "text": "Dear Hiring Manager:"},
+    {"type": "paragraph", "text": "I am applying for the analyst position. I have managed reliable project delivery and helped teams improve reporting."},
+    {"type": "paragraph", "text": "Sincerely,"},
+    {"type": "paragraph", "text": "Taylor Morgan"}
+  ]
+}

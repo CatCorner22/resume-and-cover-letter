@@ -1,0 +1,13 @@
+{
+  "font": "Arial",
+  "size_pt": 11,
+  "title": "Resume: Taylor Morgan",
+  "author": "Taylor Morgan",
+  "blocks": [
+    {"type": "name", "text": "Taylor Morgan"},
+    {"type": "line", "text": "Austin, TX | +1 512-555-0147 | taylor.morgan@example.com"},
+    {"type": "heading", "text": "Experience"},
+    {"type": "role", "title": "Project Manager", "dates": "May 2019 – Present", "org": "Acme Analytics", "location": "Austin, TX"},
+    {"type": "bullet", "text": "Managed project delivery and improved reporting for internal teams."}
+  ]
+}

@@ -1,0 +1,4 @@
+# Explicit terms for deterministic coverage tests
+project delivery
+budget analysis
+cloud migration

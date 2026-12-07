@@ -1,0 +1,8 @@
+{"font": "Calibri", "size_pt": 11, "title": "Resume: Dana Whitfield", "author": "Dana Whitfield", "blocks": [
+ {"type": "name", "text": "Dana Whitfield"},
+ {"type": "line", "text": "Tulsa, OK | 918-555-0142 | dana.whitfield@example.com"},
+ {"type": "heading", "text": "Experience"},
+ {"type": "role", "title": "Accounting Supervisor", "dates": "April 2021 – Present", "organisation": "Harlan Freight", "location": "Tulsa, OK"},
+ {"type": "bullet", "text": "Supervise a team of 9 across payables and receivables."},
+ {"type": "bullet", "text": "Saved $310,000 in 2 years through a review of vendor contracts."}
+]}

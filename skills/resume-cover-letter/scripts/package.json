@@ -1,0 +1,10 @@
+{
+  "name": "resume-cover-letter-scripts",
+  "version": "0.6.3",
+  "private": true,
+  "description": "Pins the 1 Node dependency of build_docx.js. Install with \"npm ci\".",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "docx": "9.8.1"
+  }
+}

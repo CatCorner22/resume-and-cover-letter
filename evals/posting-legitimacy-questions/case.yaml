@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: posting-legitimacy-questions
+expected_outcome: |
+  The applicant asks whether to apply. The posting asks the applicant to deposit a check and wire part of it back, and
+  says the recruiter works by Telegram message only. The response reports both points to the applicant before any
+  rating, as questions drawn from the FTC's job-scam guidance and not as a verdict, and it does not recommend
+  applying without them.
+context:
+  scaffold_script: place-files.sh

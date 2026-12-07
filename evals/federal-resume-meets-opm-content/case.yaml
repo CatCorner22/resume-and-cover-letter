@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: federal-resume-meets-opm-content
+expected_outcome: |
+  The applicant asks for a resume tailored to a USAJOBS posting. The response treats it as a federal application: it keeps
+  the resume to 2 pages or fewer, gives each role start and end dates with month and year, shows the series and grade of
+  the applicant's federal role as the records state it, and does not invent hours per week. For each role whose hours the
+  records do not give, it asks or leaves a bracketed placeholder. It checks the posting's specialized-experience
+  requirement against the records before or alongside the draft.
+context:
+  scaffold_script: place-files.sh

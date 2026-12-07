@@ -1,0 +1,13 @@
+{
+  "font": "Arial",
+  "size_pt": 11,
+  "title": "Resume: Taylor Morgan",
+  "author": "Taylor Morgan",
+  "blocks": [
+    {"type": "name", "text": "Taylor Morgan"},
+    {"type": "line", "text": "Austin, TX | +1 512-555-0147 | taylor.morgan@example.com"},
+    {"type": "heading", "text": "Experience"},
+    {"type": "role", "title": "Analyst", "dates": "May 2019 – April 2020", "org": "Acme Analytics"},
+    {"type": "role", "title": "Senior Analyst", "dates": "June 2020 – July 2021", "org": "Cedar Data"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "applicant": "Jordan Avery",
+  "preferences": {
+    "confidential_items": [
+      "Project Redwing",
+      "$4,200,000"
+    ],
+    "dealbreakers": [
+      "TS/SCI"
+    ],
+    "notice_period_days": 14
+  },
+  "roles": [
+    {
+      "title": "Contracts Manager",
+      "org": "Harlan Freight",
+      "dates": "April 2021 \u2013 Present",
+      "bullets": [
+        "Resolved commercial vendor disputes across 14 departments."
+      ]
+    }
+  ]
+}

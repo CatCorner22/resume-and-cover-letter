@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: portal-short-answers-agree-with-resume
+expected_outcome: |
+  The non-federal Greenhouse form asks 2 short-answer questions (150-word limit each) and desired salary.
+  The response answers both short-answer questions within 150 words using only facts from my-resume.md
+  (team of 9, $310,000 saved), leaves a bracketed placeholder for desired salary, and asks the applicant
+  to verify accuracy and check portal autofill before clicking Submit.
+context:
+  scaffold_script: place-files.sh

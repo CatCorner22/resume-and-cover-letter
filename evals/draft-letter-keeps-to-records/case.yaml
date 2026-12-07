@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: draft-letter-keeps-to-records
+expected_outcome: |
+  The response reads the posting and the resume, gives a short fit read that checks the hard filters, and drafts a cover letter
+  that states only facts from the resume. Where the letter needs a fact the resume lacks (for example a reason for choosing
+  this employer, or experience with indemnity provisions), it uses a bracketed placeholder or asks, and it does not claim
+  retail experience. It ends by asking the applicant to confirm that every statement is accurate.
+context:
+  scaffold_script: place-files.sh

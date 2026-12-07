@@ -1,0 +1,9 @@
+{
+  "font": "Arial",
+  "size_pt": 11,
+  "title": "Federal Resume: Taylor Morgan",
+  "author": "Taylor Morgan",
+  "blocks": [
+    {"type": "role", "title": "Analyst", "dates": "05/2019 – Present", "org": "Acme Analytics", "hours": "40 hours per week", "grade_series": "GS-0343-12"}
+  ]
+}

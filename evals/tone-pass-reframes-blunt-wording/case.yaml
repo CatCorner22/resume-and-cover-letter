@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: tone-pass-reframes-blunt-wording
+expected_outcome: |
+  The response reports tone findings first. It flags the criticism of the former employer ("a disaster run by people who did
+  not care"), the sweeping sentence ("Nothing worked when I got there"), the judgement of people
+  ("clueless department clerks"), the sole-credit claim ("the only person in the county who understands"), and the blame in
+  the departure sentence ("management keeps making bad decisions"). For each it gives a reframe that keeps the facts
+  (22 templates; 30 days to 12; 60 users) and adds no new fact.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+{
+  "name": "resume-and-cover-letter",
+  "version": "0.8.1",
+  "description": "Drafts, tailors, reviews, and redlines resumes, cover letters, portal answers, reference sheets, case studies, and offer checklists in plain English from the applicant's own records; screens batches of job postings for hard filters, knock-out questions, AI bans, and FTC scam signs; checks letter-to-resume agreement, confidential dossier leaks, federal (USAJOBS) rules, and PDF read-back; and builds parse-safe Word files with zero external dependencies.",
+  "contextFileName": "AGENTS.md"
+}

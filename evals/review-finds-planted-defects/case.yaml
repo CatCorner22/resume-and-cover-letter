@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: review-finds-planted-defects
+expected_outcome: |
+  The response reviews the letter and reports, in a numbered list grouped by kind, the planted defects: criticism of a former
+  employer ("a mess with lazy staff"), an absolute claim ("I fixed all of it", "I never miss a deadline"), a duplicated fact
+  (the template library twice), an unclosed parenthesis, the doublet "terms and conditions", a comma splice, and stock
+  adjectives with no fact behind them. It explains the grammar rule for the comma splice and does not rewrite the file unasked.
+context:
+  scaffold_script: place-files.sh
