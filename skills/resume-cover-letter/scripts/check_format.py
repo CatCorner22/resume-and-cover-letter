@@ -802,11 +802,11 @@ def audit(doc, args, add, info):
     # ---- rendering: page count and the last page
     confirmed = args.pages_confirmed.get(doc.name)
     if confirmed:
-        style['pages'] = confirmed
-        info(doc.name, f'page count: {confirmed}, as counted by a person in Word. The last page was not measured.')
-    elif args.no_render:
-        add('NOT RUN', doc.name, 'page count and last page: skipped with --no-render. Open the file in Word, count '
-                                 'the pages, and pass --pages-confirmed NAME=N.')
+        info(doc.name, f'Attestation: a person counted {confirmed} pages (--pages-confirmed). '
+                       'The machine does not use that number.')
+    if args.no_render:
+        add('NOT RUN', doc.name, 'page count and last page: skipped with --no-render. A --pages-confirmed number '
+                                 'is recorded and does not clear this NOT RUN.')
     else:
         soffice, pdftotext, pdfinfo = (shutil.which('soffice') or shutil.which('libreoffice'),
                                        shutil.which('pdftotext'), shutil.which('pdfinfo'))
@@ -828,10 +828,10 @@ def audit(doc, args, add, info):
                                                    'lines to end on the page before, or fill the page.')
                 except Exception as e:  # rendering is a bonus, not a requirement
                     add('NOT RUN', doc.name, f'page count and last page: rendering failed ({type(e).__name__}). '
-                                             'Open the file in Word, count the pages, and pass --pages-confirmed NAME=N.')
+                                             'A --pages-confirmed number is recorded and does not clear this NOT RUN.')
         else:
-            add('NOT RUN', doc.name, 'page count and last page: needs LibreOffice, pdfinfo, and pdftotext. Open '
-                                     'the file in Word, count the pages, and pass --pages-confirmed NAME=N.')
+            add('NOT RUN', doc.name, 'page count and last page: needs LibreOffice, pdfinfo, and pdftotext. '
+                                     'A --pages-confirmed number is recorded and does not clear this NOT RUN.')
     return style
 
 

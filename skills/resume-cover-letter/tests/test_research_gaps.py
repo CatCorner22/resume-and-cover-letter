@@ -234,6 +234,8 @@ def test_gate_federal_pdf_terms_and_manual_checks(tmp_path):
 
 
 def test_gate_keeps_pdf_failures_separate_for_both_documents(tmp_path):
+    if not shutil.which('pdftotext'):
+        pytest.skip('needs pdftotext; without it the PDF check is NOT RUN, not a measured FAIL')
     documents = []
     for kind, spec_name in (('letter', 'rg_letter.json'), ('resume', 'rg_resume.json')):
         spec = json.loads(open(fx(spec_name), encoding='utf-8').read())
@@ -328,8 +330,9 @@ def test_gate_pdf_confirmed_by_hand_where_tools_are_missing(tmp_path):
     _, output = gate_on_built_pair(tmp_path, env=env)
     assert '7. PDF read-back' in blocking(output) and 'pdftotext is not installed' in blocking(output), output
     _, output = gate_on_built_pair(tmp_path, '--pdf-confirmed', 'Taylor Morgan', env=env)
-    assert 'VERDICT' in output and '7. PDF read-back' not in blocking(output), output
-    assert 'Read by hand by Taylor Morgan' in output, output
+    assert 'VERDICT: NOT READY' in output and '7. PDF read-back' in blocking(output), output
+    assert '--pdf-confirmed Taylor Morgan' in output and 'does not clear' in output, output
+    assert 'VERDICT: MACHINE CHECKS PASSED' not in output
 
 
 # 0.6.1 (2026-12-04): internal applications, and the LinkedIn comparison with a resume alone

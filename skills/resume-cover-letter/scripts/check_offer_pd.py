@@ -9,10 +9,9 @@ Offer mode (--offer) inventories economic terms and restrictive clauses so the a
 optimal, target, and minimum negotiation numbers (drafting-rules §79.05) and flag legal clauses
 for review with counsel. It gives factual observations, never legal advice.
 
-Position-description mode (--pd-audit) evaluates an executive or senior position description across
-5 compensable scope factors (Segal / Sibson MR15+ / Unclassified Executive and NASH multi-campus
-governance rubrics), checks the 5 x 20% strategic duty-block structure, and flags tactical verb
-openings that depress grade classification.
+Position-description mode (--pd-audit) is a keyword worksheet. It counts whether five scope
+phrases appear, whether duty percentages are present, and whether a few tactical openings appear.
+It is not a classification, a salary, or a Segal, Sibson, or NASH determination.
 
 Exit code: 0 on completion, 2 on usage or read error.
 """
@@ -97,7 +96,7 @@ def run_offer(text):
 
 def run_pd(text):
     low = text.casefold()
-    print('POSITION DESCRIPTION (PD) SCOPE AUDIT (Segal / Sibson MR15+ & NASH Rubric)')
+    print('POSITION DESCRIPTION KEYWORD WORKSHEET (not a classification and not a salary)')
     met = 0
     for label, terms in PD_FACTORS:
         found = [t for t in terms if t in low]
@@ -118,16 +117,15 @@ def run_pd(text):
         else:
             print(f'[CHECK] Duty weight percentages found ({pct_blocks}) sum to {total_pct}%, not 100%.')
     else:
-        print('[CHECK] Duty weight allocation: no percentage duty blocks stated; Segal / Sibson executive PDs '
-              'customarily group duties into 5 equal 20% strategic pillars (100% total).')
+        print('[CHECK] Duty weight allocation: no percentage duty blocks stated. '
+              'This worksheet does not assign a pay band.')
 
     for pattern, plain_swap in TACTICAL_OPENINGS:
         m = pattern.search(text)
         if m:
-            print(f'[CHECK] Tactical wording "{m.group(0)}" lowers classification; plain executive form: "{plain_swap}".')
+            print(f'[CHECK] Tactical wording "{m.group(0)}". A plainer executive form, if the record supports it: "{plain_swap}".')
 
-    band = 'MR15+ / Unclassified Executive ($200,000+)' if met >= 4 else 'Needs Executive Scope Elevation'
-    print(f'[INFO] Compensable factors present: {met} of {len(PD_FACTORS)} ({band}).')
+    print(f'[INFO] Scope phrases present: {met} of {len(PD_FACTORS)}. This count is not a grade and not a salary.')
     return 0
 
 

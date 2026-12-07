@@ -79,7 +79,7 @@ def main():
     try:
         z = open_docx(a.file)
     except Exception as e:
-        print(f'[FAIL] Cannot open DOCX: {e}')
+        print(f'[NOT RUN] Cannot open DOCX: {e}')
         return 1
 
     names = z.namelist()
@@ -101,9 +101,10 @@ def main():
     multi_col = cols and max(cols) > 1
     check(not multi_col, 'One column', f'{max(cols)} columns' if multi_col else '')
     if multi_col:
-        print('[ADVISORY] Multi-column layout detected. Public ATS testing (Taleo, Workday, Greenhouse, '
-              'independent scanners) shows this is the highest-frequency parsing failure mode. '
-              'Rebuild as a single top-to-bottom column for reliable extraction.')
+        print('[ADVISORY] Multi-column layout detected. Greenhouse Recruiting lists a columned layout among '
+              'the formatting issues that can make a resume parse fail (help article "Unsuccessful resume parse", '
+              'updated 2026-11-30). That article does not say columns are the most common cause. '
+              'Rebuild as a single top-to-bottom column.')
         if a.linearise:
             print('[LINEARISE] Advisory diagnostic requested.')
             # Prefer PDF-based X-projection if a sibling PDF exists or can be rendered
@@ -137,18 +138,17 @@ def main():
               '' if has_email else 'none found: add contact details, or run again with --no-contact if a recruiter '
                                    'told the applicant to remove them')
     n = pages(a.file)
-    counted_by = 'rendered'
-    if not n and a.pages_confirmed:
-        n, counted_by = a.pages_confirmed, 'counted by a person in Word'
+    if a.pages_confirmed:
+        print(f'[INFO] Attestation: a person counted {a.pages_confirmed} pages (--pages-confirmed). '
+              'The machine does not use that number, and the attestation does not clear a missing count.')
     print(f'[INFO] {len(words.split())} words; {len(re.findall(r"<w:p[ >]", body))} paragraphs; '
-          f'{str(n) + " (" + counted_by + ")" if n else "unknown"} pages')
+          f'{str(n) + " (rendered)" if n else "unknown"} pages')
     if a.max_pages and n:
         check(n <= a.max_pages, f'No more than {a.max_pages} pages', f'{n} pages')
     elif not n:
         results.append(False)
         print('[NOT RUN] Page count: this machine could not render the file (needs LibreOffice and pdfinfo). '
-              'Open the file in Word, count the pages, and pass --pages-confirmed N. Until then the page limit '
-              'is unchecked and the file is not ready to issue.')
+              'A --pages-confirmed number is recorded and does not clear this NOT RUN.')
     if re.search(r'<w:(ins|del) ', body):
         print('[INFO] The file holds tracked changes. Accept or reject them before sending.')
     return 0 if all(results) else 1

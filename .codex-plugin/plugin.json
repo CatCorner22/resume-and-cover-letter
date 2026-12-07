@@ -1,7 +1,7 @@
 {
   "name": "resume-and-cover-letter",
-  "version": "0.8.1",
-  "description": "Drafts, tailors, reviews, and redlines resumes, cover letters, portal answers, reference sheets, case studies, and offer checklists in plain English from the applicant's own records; screens batches of job postings for hard filters, knock-out questions, AI bans, and FTC scam signs; checks letter-to-resume agreement, confidential dossier leaks, federal (USAJOBS) rules, and PDF read-back; and builds parse-safe Word files with zero external dependencies.",
+  "version": "0.9.0",
+  "description": "Drafts, tailors, reviews, and redlines resumes, cover letters, portal answers, reference sheets, case studies, and offer checklists in plain English from the applicant's own records. The Python builder uses the standard library. The optional Node builder uses the pinned docx package. The issue gate reports MACHINE CHECKS PASSED only when its checkers ran, and that verdict does not trace claims to records.",
   "author": {
     "name": "Blake Reagan"
   },

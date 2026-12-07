@@ -169,10 +169,10 @@ def analyze(pdf_text, docx_text, fonts_out, name=None, no_contact=False, margin_
         only = sorted(word for word in rejoined if len(word) >= 4 and word not in source_set
                       and word not in wrapped and word not in merged and word not in outside_body)
         if only:
-            findings.append(('FAIL' if len(only) >= 3 else 'CHECK',
+            findings.append(('FAIL',
                              f'{len(only)} words appear only in the PDF, not in the Word file: '
-                             f'{", ".join(only[:10])}. A parser reads them. A hidden or added line is the usual '
-                             'cause; 1 or 2 such words can come from the way the PDF breaks a word.'))
+                             f'{", ".join(only[:10])}. A parser reads them. One such word blocks. '
+                             'A hidden or added line is the usual cause.'))
         moved = out_of_order(docx_text, pdf_text) if docx_text else []
         if moved:
             findings.append(('FAIL', f'{len(moved)} short lines are out of order in the PDF text; the first is '

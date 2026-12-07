@@ -34,16 +34,18 @@ Checks, in order:
  11. Dossier          check_dossier.py when --dossier is given (confidential and barred items)
 
 Verdict:
-  NOT READY          at least 1 FAIL, CONFLICT, or NOT RUN. Do not give the files to the
-                     applicant as final, and do not call them checked.
-  CHECKS PASSED      no FAIL, CONFLICT, or NOT RUN. Each CHECK still needs a decision by
-                     a person. The files become final only when the applicant has read
-                     them and confirmed each statement (drafting-rules §75.04).
+  NOT READY                 at least 1 FAIL, CONFLICT, or NOT RUN. Do not give the files
+                            to the applicant as final, and do not call them checked.
+  MACHINE CHECKS PASSED     no FAIL, CONFLICT, or NOT RUN. The machine did not trace
+                            claims to records. The files are not final.
 
-A check that could not run counts as NOT RUN and blocks. The gate never reports a check
-as run on a file it did not read: it lists each file with a SHA-256 prefix.
+A named attestation (--pdf-confirmed, --pages-confirmed, --years-confirmed,
+--additions-confirmed, --ai-policy-decided) is printed and does not clear a FAIL,
+CONFLICT, or NOT RUN. A check that could not run counts as NOT RUN and blocks.
+The gate never reports a check as run on a file it did not read: it lists each file
+with a SHA-256 prefix.
 
-Exit code: 0 for CHECKS PASSED, 1 for NOT READY, 2 for a usage error.
+Exit code: 0 for MACHINE CHECKS PASSED, 1 for NOT READY, 2 for a usage error.
 """
 import argparse, hashlib, os, re, subprocess, sys, tempfile
 
@@ -114,19 +116,18 @@ def main():
     ap.add_argument('--previous-letter', help='the version the applicant last read, after an edit of tone or length')
     ap.add_argument('--previous-resume', help='the version the applicant last read, after an edit of tone or length')
     ap.add_argument('--additions-confirmed', action='store_true',
-                    help='the applicant has read and confirmed each sentence added since the previous version')
+                    help='record that the applicant read each added sentence; it does not clear a FAIL')
     ap.add_argument('--letter-max-pages', type=int)
     ap.add_argument('--resume-max-pages', type=int)
     ap.add_argument('--pages-confirmed', action='append', default=[], metavar='NAME=N')
     ap.add_argument('--years-confirmed', type=int, action='append', default=[], metavar='N',
-                    help='a count of years that the applicant confirmed against the full work history; passed to '
-                         'check_arithmetic.py')
+                    help='record that the applicant attested a count of N years; it does not clear an arithmetic FAIL')
     ap.add_argument('--profile', help='the applicant\'s pasted LinkedIn profile (.txt, .md, or .docx)')
     ap.add_argument('--terms', help='a file with 1 posting term per line for check_terms.py')
     ap.add_argument('--term-map', help='a JSON or Markdown term map linking posting wording to applicant wording')
     ap.add_argument('--dossier', help='a JSON or Markdown dossier holding confidential_items, never_print, and must_keep')
     ap.add_argument('--ai-policy-decided', action='store_true',
-                    help='the applicant read an AI-restriction notice in the posting and decided how to proceed')
+                    help='record that the applicant decided how to treat an AI restriction; it does not clear a FAIL')
     ap.add_argument('--federal', action='store_true', help='run the federal resume content checks')
     ap.add_argument('--letter-pdf', help='the exact cover-letter PDF to upload')
     ap.add_argument('--resume-pdf', help='the exact resume PDF to upload')
@@ -137,10 +138,9 @@ def main():
                          'is not 2 (an agency outside Title 5); quote the line in the posting record')
     ap.add_argument('--emit-pdf', metavar='DIR',
                     help='keep the PDF that the gate made from each Word file and checked; send it only after '
-                         'a CHECKS PASSED verdict')
+                         'a MACHINE CHECKS PASSED verdict, and only if the employer accepts PDF')
     ap.add_argument('--pdf-confirmed', metavar='NAME',
-                    help='the person who read the PDF text by hand where the PDF tools could not run; it does '
-                         'not lift the block on an estimated page count of a federal resume')
+                    help='name the person who read a PDF by hand; it does not clear a NOT RUN')
     ap.add_argument('--internal', action='store_true',
                     help='the target employer is the applicant\'s current employer (an internal application)')
     ap.add_argument('--images-dir', help='folder for the page images (default: a new work folder)')
@@ -297,19 +297,20 @@ def main():
             continue
         checks.append((f'6. Edit ({kind})', 'ran', f'{len(added)} sentences added, {len(grown)} kept sentences with '
                                                    f'a new fact, since {os.path.basename(old)}'))
-        level = 'CHECK' if a.additions_confirmed else 'FAIL'
+        level = 'FAIL'
+        attested = (' Attestation recorded (--additions-confirmed); it does not clear this FAIL.'
+                    if a.additions_confirmed else '')
         for x in added:
             findings.append((level, f'6. Edit ({kind})',
                              f'sentence added since the version the applicant last read: "{x[:200]}". An edit of tone '
-                             'or length adds no sentence. Remove it, or have the applicant read and confirm it, then '
-                             'run the gate again with --additions-confirmed.'))
+                             'or length adds no sentence. Remove it, or replace the previous file with the version '
+                             f'the applicant confirmed.{attested}'))
         for x, fresh in grown:
             listed = ', '.join('"' + f + '"' for f in fresh)
             findings.append((level, f'6. Edit ({kind})',
                              f'new in a sentence kept from the version the applicant last read: {listed}, in '
                              f'"{x[:200]}". An edit of tone or length adds no figure, date, name, or absolute word. '
-                             'Remove it, or have the applicant read and confirm it, then run the gate again with '
-                             '--additions-confirmed.'))
+                             f'Remove it, or replace the previous file with the version the applicant confirmed.{attested}'))
 
     images_base = a.images_dir or tempfile.mkdtemp(prefix='gate-page-images-')
     emitted = []
@@ -329,11 +330,8 @@ def main():
         pdf_args += ['--images', os.path.join(images_base, os.path.splitext(os.path.basename(p))[0] + '_pages')]
         st, out = run('check_pdf.py', pdf_args)
         if a.pdf_confirmed:
-            out = re.sub(r'(?m)^\[NOT RUN\] (.*)$',
-                         lambda m: m.group(0) if 'are an estimate' in m.group(1) else
-                         f'[CHECK] {m.group(1)} Read by hand by {a.pdf_confirmed} (--pdf-confirmed).', out)
-            if st == 'not run':
-                st, out = 'ran', f'[CHECK] {out} Read by hand by {a.pdf_confirmed} (--pdf-confirmed).'
+            out += (f'\n[INFO] Attestation: {a.pdf_confirmed} was named with --pdf-confirmed. '
+                    'The attestation does not clear a NOT RUN or a FAIL.')
         out = re.sub(r'(?m)^\[(FAIL|NOT RUN|CHECK)\] ', lambda m: f'[{m.group(1)}] {os.path.basename(p)}: ', out)
         image_paths = next((line.removeprefix('Page images: ').strip() for line in out.splitlines()
                             if line.startswith('Page images: ')), '')
@@ -422,14 +420,31 @@ def main():
                            'from LibreOffice')
     for line in by_hand:
         print(f'  [          ] {line}')
+    print('\nAttestations (a name here does not clear a FAIL, a CONFLICT, or a NOT RUN):')
+    notes = []
+    if a.pdf_confirmed:
+        notes.append(f'--pdf-confirmed {a.pdf_confirmed}')
+    if a.pages_confirmed:
+        notes.append('--pages-confirmed ' + ', '.join(a.pages_confirmed))
+    if a.years_confirmed:
+        notes.append('--years-confirmed ' + ', '.join(str(n) for n in a.years_confirmed))
+    if a.additions_confirmed:
+        notes.append('--additions-confirmed')
+    if a.ai_policy_decided:
+        notes.append('--ai-policy-decided')
+    if notes:
+        for note in notes:
+            print(f'  {note}')
+    else:
+        print('  none')
     if blockers:
-        print(f'\nVERDICT: NOT READY. {len(blockers)} blocking findings. Fix each, or have a person do the check '
-              'that did not run and name that person in the report. Do not call the files final or checked.')
+        print(f'\nVERDICT: NOT READY. {len(blockers)} blocking findings. Fix each finding a script can check. '
+              'A named attestation does not clear a FAIL, CONFLICT, or NOT RUN. Do not call the files final or checked.')
         return 1
-    print(f'\nVERDICT: CHECKS PASSED. {len(decide)} items to decide. The files are final only when every line '
-          '"Done by hand" reads "ran". A line with an untried part reads "partly ran" and blocks. Employer research '
-          'reads "ran" when each fact the documents state about the employer is traced to the posting or to a named '
-          'source. Do not change a label between replies unless more work was done.')
+    print(f'\nVERDICT: MACHINE CHECKS PASSED. {len(decide)} items to decide. The machine did not trace claims '
+          'to records. The files are not final. A false claim that both documents repeat can pass. Do not call '
+          'the files ready to submit. The files are final only when the applicant has read every line and '
+          'confirmed each statement, and every "Done by hand" line reads "ran".')
     return 0
 
 
