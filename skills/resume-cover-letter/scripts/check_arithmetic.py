@@ -174,16 +174,14 @@ def check_file(path, today, add, years_confirmed=()):
             for m in YEARS.finditer(numbers_to_digits(p)):
                 n = int(m.group(1))
                 claim = clean(m.group(0)).strip()
-                if n * 12 > span and n in years_confirmed:
-                    add('CHECK', f'"{claim}": the dated roles in this file cover {span // 12} years and {span % 12} '
-                                 f'months in all. The applicant confirmed {n} years against the full work history '
-                                 f'(--years-confirmed {n}). Keep a note of that confirmation in the report.')
-                elif n * 12 > span:
+                if n * 12 > span:
+                    attested = (f' Attestation recorded (--years-confirmed {n}); it does not clear this FAIL.'
+                                if n in years_confirmed else
+                                ' If the file compresses early roles, write the missing dates or lower the count. '
+                                f'--years-confirmed {n} records an attestation and does not clear this FAIL.')
                     add('FAIL', f'"{claim}": the dated roles in this file cover {span // 12} years and {span % 12} '
                                 f'months in all. A count of years must not exceed the dates or round up '
-                                '(§10.04). Ask the applicant for the missing dates, or lower the count. If the '
-                                'file compresses early roles and the full work history supports the count, the '
-                                f'applicant confirms it, and the check runs again with --years-confirmed {n}.')
+                                f'(§10.04). Ask the applicant for the missing dates, or lower the count.{attested}')
                 else:
                     add('CHECK', f'"{claim}": the dated roles cover {span // 12} years and {span % 12} months in '
                                  'all, so the count is possible. Confirm with the applicant which roles it '

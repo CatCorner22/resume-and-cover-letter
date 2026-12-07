@@ -40,6 +40,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -134,14 +135,27 @@ def validate_json_dossier(data):
     return findings, '\n'.join(lines) + '\n'
 
 
+_FORMAT_CHARS = re.compile(r'[\u200b-\u200f\u202a-\u202e\u2060\ufeff\u00ad]')
+
+
+def fold_match(text):
+    """Make a confidential phrase comparable across hyphens, odd spaces, and format characters."""
+    text = unicodedata.normalize('NFKC', text or '')
+    text = _FORMAT_CHARS.sub(' ', text)
+    text = text.replace('\u00a0', ' ')
+    text = re.sub(r'[-_\u2010-\u2015]', ' ', text)
+    return re.sub(r'\s+', ' ', text)
+
+
 def contains_item(text, phrase):
-    clean = phrase.strip()
+    clean = fold_match(phrase).strip()
     if not clean:
         return False
+    hay = fold_match(text)
     pattern = r'\s+'.join(re.escape(part) for part in clean.split())
     left = r'(?<!\w)' if clean[0].isalnum() else ''
     right = r'(?!\w)' if clean[-1].isalnum() else ''
-    return bool(re.search(left + pattern + right, text, re.I))
+    return bool(re.search(left + pattern + right, hay, re.I))
 
 
 def main():

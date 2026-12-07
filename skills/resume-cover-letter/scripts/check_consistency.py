@@ -538,7 +538,12 @@ def main():
                     or len(x['words'] & f['words']) >= 2]
             if not same and u not in TIME_UNITS and len({x['value'] for x in same_unit}) == 1:
                 same = same_unit    # the resume gives this unit 1 value, and the letter gives another
-            if same and not about_employer:
+            differs = any(x['value'] != v for x in (same or same_unit))
+            if differs and (same or same_unit):
+                shown_resume = same or same_unit
+                add('CONFLICT', f'the letter says "{shown}"; the resume says {sorted({x["shown"] for x in shown_resume})}. '
+                                'Make them agree, or confirm they describe different things.')
+            elif same and not about_employer:
                 add('CONFLICT', f'the letter says "{shown}"; the resume says {sorted({x["shown"] for x in same})}. '
                                 'Make them agree, or confirm they describe different things.')
             else:
@@ -561,10 +566,10 @@ def main():
     # years and months
     ly, ry = years(body), years(rp)
     for y in sorted(ly - ry):
-        add('CHECK', f'the letter mentions {y}; the resume never does. Confirm the year.')
+        add('CONFLICT', f'the letter mentions {y}; the resume never does. Make the dates agree, or confirm they describe different things.')
     lm, rm = month_years(body), month_years(rp)
     for k in sorted(set(lm) - set(rm)):
-        add('CHECK', f'the letter says {sorted(lm[k])[0]}; the resume never shows that month and year.')
+        add('CONFLICT', f'the letter says {sorted(lm[k])[0]}; the resume never shows that month and year.')
 
     # a month and year tied to an employer (RT-2): compare with that role's dates in the resume
     rroles = roles(rp)
@@ -617,11 +622,11 @@ def main():
         best = max(rtitles, key=lambda t: difflib.SequenceMatcher(None, low, t.lower()).ratio(), default='')
         same_words = best and set(key_of(phrase).split()) <= set(key_of(best).split())
         if best and (same_words or difflib.SequenceMatcher(None, low, best.lower()).ratio() >= 0.8):
-            add('CHECK', f'title worded differently: letter "{phrase}"; resume "{best}". Use the resume\'s exact title.')
+            add('CONFLICT', f'title worded differently: letter "{phrase}"; resume "{best}". Use the resume\'s exact title.')
         elif other:
             add('INFO', f'title of another person? "{phrase}" ("{ctx}").')
         else:
-            add('CHECK', f'title in the letter that the resume does not hold: "{phrase}" ("{ctx}").')
+            add('CONFLICT', f'title in the letter that the resume does not hold: "{phrase}" ("{ctx}").')
 
     # names written 2 ways, and possible misspellings
     lmulti, lsingle = proper_names(lp)

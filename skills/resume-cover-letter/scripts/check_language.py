@@ -242,8 +242,16 @@ STATES = set('AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI 
 BARRED = [
     r'\bsanction', r'\btabl(?:ed|ing)\b', r'\bmoot\b', r'\boversight\b', r'\boverlook', r'\btransparen',
     r'\bscan(?:s|ned|ning)?\b', r'\bfine\b', r'\btoss(?:ed)? out\b', r'\bcleave', r'\bdust(?:ed|ing)?\b',
-    r'\bbolt(?:ed|ing)?\b', r'\bleft\b', r'\bforthwith\b', r'\bmidnight\b', r'\bbi(?:weekly|monthly|annual|ennial)',
-    r'\bmay\b', r'\bbest efforts\b', r'\bcommercially reasonable efforts\b', r'\bmaterial(?:ly)?\b',
+    r'\bbolt(?:ed|ing)?\b',
+    # "left" only for remaining ("3 left") or departed ("I left the firm"), not "left margin".
+    r'\b(?:\d+|none|nothing|what|anything|little|few|several|many)\s+left\b',
+    r'\b(?:I|we|they|he|she|who)\s+left\b',
+    r'\bleft\s+(?:the|a|an|my|our|his|her|their|that|this)\b',
+    r'\bforthwith\b', r'\bmidnight\b', r'\bbi(?:weekly|monthly|annual|ennial)',
+    # "may" only for doubt ("it may", "may be"), not the month May and not a permission word.
+    r'\b(?:it|this|that|there|which|who)\s+may\b',
+    r'\bmay\s+(?:be|have|not|also|need|seem|appear|include|result|cause|require)\b',
+    r'\bbest efforts\b', r'\bcommercially reasonable efforts\b', r'\bmaterial(?:ly)?\b',
     r'\brepresents and warrants\b', r'\bshall\b', r'\buntil\b', r'\bbetween\b', r'\bprovided(?:,)? (?:however, )?that\b',
     r'\bwithout limitation\b', r'\bnot limited to\b', r'\bhold harmless\b', r'\bsole discretion\b',
     r'\bcondition (?:precedent|subsequent)\b', r'\bsuch\b', r'\bdeem', r'\bterms and conditions\b',

@@ -62,7 +62,7 @@ Use "rent" or "lease" as a verb only with "to" or "from" and with the landlord a
 
 Check every "and", "or", "all", "any", "each", "every", plural noun, and opening or closing modifier for a second meaning. The list is living: add each newly found ambiguous word.
 
-`scripts/check_language.py` flags most of these words. It cannot judge a meaning, so read each hit.
+`scripts/check_language.py` flags most of these words. For "left" it flags remaining ("3 left") and departed ("I left the firm"), not "left margin". For "may" it flags doubt ("it may", "may be"), not the month May. It still cannot judge every meaning, so read each hit. These lines are the owner's preferences, not evidence about employers.
 
 ## 4. Tone
 

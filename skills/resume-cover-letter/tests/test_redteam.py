@@ -1,5 +1,7 @@
 """Regression tests for the red-team findings of 2026-12-03 (run wfr-59f9f2d8...)."""
-import os, subprocess, sys
+import os, shutil, subprocess, sys
+
+import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(HERE, '..', 'scripts')
@@ -75,12 +77,12 @@ def test_rt3_long_placeholder_md():
 # RT-8, RT-10: tone
 def test_rt10_manager_insult_and_let_me_go():
     code, out = run('check_language.py', fx('rt10_letter.md'))
-    assert 'clown' in out and 'let me go' in out, out
+    assert code == 1 and 'clown' in out and 'let me go' in out, out
 
 
 def test_rt8_no_false_hits_on_place_and_month():
-    _, out = run('check_language.py', fx('rt10_letter.md'))
-    assert '"Broken"' not in out and '"May"' not in out, out
+    code, out = run('check_language.py', fx('rt10_letter.md'))
+    assert code == 1 and '"Broken"' not in out and '"May"' not in out, out
 
 
 def test_language_help_does_not_crash():
@@ -139,7 +141,7 @@ def test_page_count_not_run_blocks(tmp_path):
     assert p.returncode == 1 and '[NOT RUN] Page count' in p.stdout, p.stdout
     p = subprocess.run([sys.executable, '-I', os.path.join(SCRIPTS, 'check_ats.py'), out, '--max-pages', '2',
                         '--pages-confirmed', '1'], capture_output=True, text=True, env={'PATH': '/nonexistent'})
-    assert p.returncode == 0 and 'counted by a person' in p.stdout, p.stdout
+    assert p.returncode == 1 and '[NOT RUN] Page count' in p.stdout and 'does not use that number' in p.stdout, p.stdout
     p = subprocess.run([sys.executable, '-I', os.path.join(SCRIPTS, 'check_format.py'), out],
                        capture_output=True, text=True, env={'PATH': '/nonexistent'})
     assert p.returncode == 1 and '[NOT RUN]' in p.stdout and 'page count' in p.stdout, p.stdout
@@ -172,6 +174,8 @@ def test_gate_catches_rt1_in_a_record(tmp_path):
 
 
 def test_gate_passes_clean_pair(tmp_path):
+    if not (shutil.which('soffice') or shutil.which('libreoffice')) or not shutil.which('pdfinfo'):
+        pytest.skip('needs LibreOffice and pdfinfo to count pages; a missing count is NOT RUN and blocks')
     import json
     resume = str(tmp_path / 'resume.docx'); letter = str(tmp_path / 'letter.docx')
     build('spec_ok.json', resume)
@@ -275,7 +279,9 @@ def test_run2_gate_blocks_added_sentence(tmp_path):
     block = out.split('To decide with the applicant')[0]
     assert 'sentence added' in block and 'coach my assistant teachers' in block, out
     _, out = run('gate.py', *args, '--additions-confirmed')
-    assert 'coach my assistant teachers' not in out.split('To decide with the applicant')[0], out
+    block = out.split('To decide with the applicant')[0]
+    assert 'coach my assistant teachers' in block and 'does not clear this FAIL' in block, out
+    assert 'VERDICT: MACHINE CHECKS PASSED' not in out
     _, out = run('gate.py', *[str(old) if x == str(new) else x for x in args])
     assert '0 sentences added' in out, out
 
@@ -300,7 +306,8 @@ def test_review051_gate_blocks_fact_added_inside_kept_sentence(tmp_path):
     assert '1 kept sentences with a new fact' in out, out
     assert '"12%"' in block and '"all"' in block and '[FAIL] 6. Edit' in block, out
     out = _edit_gate(tmp_path, grow, '--additions-confirmed')
-    assert '[FAIL] 6. Edit' not in out.split('To decide with the applicant')[0], out
+    assert '[FAIL] 6. Edit' in out.split('To decide with the applicant')[0], out
+    assert 'does not clear this FAIL' in out and 'VERDICT: MACHINE CHECKS PASSED' not in out
 
 
 def test_review051_gate_passes_reordered_sentence(tmp_path):
@@ -331,7 +338,7 @@ def test_review052_years_count_blocks_until_confirmed(tmp_path):
     code, out = run('check_arithmetic.py', str(f), '--today', '2026-12-04')
     assert code == 1 and '[FAIL] "20 years of"' in out and '--years-confirmed 20' in out, out
     code, out = run('check_arithmetic.py', str(f), '--today', '2026-12-04', '--years-confirmed', '20')
-    assert '[FAIL]' not in out and 'confirmed 20 years' in out, out
+    assert code == 1 and '[FAIL] "20 years of"' in out and 'does not clear this FAIL' in out, out
     code, out = run('check_arithmetic.py', str(f), '--today', '2026-12-04', '--years-confirmed', '15')
     assert '[FAIL] "20 years of"' in out, out
 
@@ -343,8 +350,9 @@ def test_review052_gate_passes_years_confirmed(tmp_path):
     _, out = run('gate.py', *args)
     assert '20 years of' in out.split('To decide with the applicant')[0], out
     _, out = run('gate.py', *args, '--years-confirmed', '20')
-    assert 'VERDICT' in out and 'confirmed 20 years' in out, out
-    assert '20 years of' not in out.split('To decide with the applicant')[0], out
+    assert 'VERDICT: NOT READY' in out and 'does not clear this FAIL' in out, out
+    assert '20 years of' in out.split('To decide with the applicant')[0], out
+    assert 'VERDICT: MACHINE CHECKS PASSED' not in out
 
 
 # Review of 0.5.3 (2026-12-04): a count of people stated with a job noun in 1 document and "staff of" in the other

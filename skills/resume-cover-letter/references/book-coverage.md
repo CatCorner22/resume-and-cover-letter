@@ -31,7 +31,7 @@ Reliability grades (drafting-rules §90): S1 is grade B (named practitioners, a 
 | Draft freely, then replace weak verbs, cut adjectives, shorten | §40.07 |
 | AI in 4 steps: prompt, add your facts, iterate, rewrite in your voice; check every assumption | §77.01 to §77.03; §10.04 |
 | A polished letter that does not match the person raises a doubt about integrity | §40.02 |
-| An ATS matches documents to a profile; it does not detect AI; a person reads next | §40.04 |
+| An ATS extracts text and can match strings. It is not a reliable detector of AI-written text. Treat detection as unknown for each employer. A person still reads. | §40.04 |
 | No text boxes or graphics; a Word file or a text PDF | §70.01, §70.02; `check_ats.py` |
 | Job changer: same sector, sell direct experience; new sector, re-audit transferable skills; long tenure undervalues them | §50.01 (7); §15.03 |
 | Older applicant: depth, network, stability, current skills | §50.05 |
